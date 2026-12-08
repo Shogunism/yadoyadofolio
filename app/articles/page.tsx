@@ -1,26 +1,14 @@
 import Link from "next/link";
-import { client } from "@/libs/client";
-import styles from "../../styles/page.module.css";
 import Image from "next/image";
+import { getAllPosts } from "@/libs/cosense";
+import styles from "../../styles/page.module.css";
 
-type Article = {
-  id: string;
-  title: string;
-  eyecatch?: {
-    url: string;
-    width: number;
-    height: number;
-  };
-};
+// Cosense の更新を 5 分ごとに取り込む（libs/cosense.ts の REVALIDATE_SECONDS と揃える）
+export const revalidate = 300;
 
 export default async function ArticleListPage() {
   try {
-    if (!process.env.MICROCMS_SERVICE_DOMAIN || !process.env.MICROCMS_API_KEY) {
-      throw new Error("Missing MICROCMS_SERVICE_DOMAIN or MICROCMS_API_KEY in environment variables");
-    }
-
-    const data = await client.get({ endpoint: "blogs" });
-    const articles: Article[] = data.contents;
+    const articles = await getAllPosts();
 
     return (
       <div className={styles.ArticleBox}>
@@ -39,11 +27,13 @@ export default async function ArticleListPage() {
                       }}
                     >
                       {article.eyecatch && (
+                        // Cosense の画像は Gyazo など任意のホストを指すため最適化しない
                         <Image
                           src={article.eyecatch.url}
                           alt={article.title}
                           width={288}
                           height={162}
+                          unoptimized
                           style={{ objectFit: "cover" }}
                         />
                       )}
