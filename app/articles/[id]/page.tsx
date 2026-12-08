@@ -1,58 +1,27 @@
-import { client } from "@/libs/client"; // microCMSクライアントをインポート
-import { notFound } from "next/navigation"; // ページが見つからない場合の処理を提供
-import BlogContent from "./BlogContent"; // クライアントコンポーネントをデフォルトインポート
+import { notFound } from "next/navigation";
+import { getLinkResolver, getPost } from "@/libs/cosense";
+import { formatDate } from "@/libs/date";
+import CosenseContent from "@/components/CosenseContent";
+import "@/styles/cosense-content.css";
 
-// ページコンポーネントのプロパティ型定義
+// Cosense の更新を 5 分ごとに取り込む（libs/cosense.ts の REVALIDATE_SECONDS と揃える）
+export const revalidate = 300;
+
 type PageProps = {
-  params: Promise<{
-    id: string; // 記事IDを含むプロパティ
-  }>;
+  params: Promise<{ id: string }>;
 };
 
-// 静的生成対象の記事を事前取得
-export async function generateStaticParams() {
-  try {
-    if (!process.env.MICROCMS_SERVICE_DOMAIN || !process.env.MICROCMS_API_KEY) {
-      console.warn("MICROCMS env vars not set, skipping static generation");
-      return [];
-    }
-    
-    const blogs = await client.getList({
-      endpoint: "blogs",
-      queries: { limit: 100 }, // 最大100件取得
-    });
-
-    return blogs.contents.map((blog: any) => ({
-      id: blog.id,
-    }));
-  } catch (error) {
-    console.error("Error generating static params:", error);
-    return [];
-  }
-}
-
-// 記事詳細ページのサーバーコンポーネント
 export default async function ArticleDetailPage({ params }: PageProps) {
-  const resolvedParams = await params; // Promiseを解決
-  try {
-    // 必須の環境変数が設定されているか確認
-    if (!process.env.MICROCMS_SERVICE_DOMAIN || !process.env.MICROCMS_API_KEY) {
-      throw new Error("Missing MICROCMS_SERVICE_DOMAIN or MICROCMS_API_KEY in environment variables");
-    }
+  const { id } = await params;
+  const post = await getPost(id);
+  if (!post) notFound();
+  const resolveLink = await getLinkResolver();
 
-    // microCMSから記事データを取得
-    const blog = await client.get({ 
-      endpoint: "blogs", // microCMSのエンドポイント名
-      contentId: resolvedParams.id, // 解決済みのIDを使用
-    });
-
-    // 記事データをクライアントコンポーネントに渡す
-    return (
-      <BlogContent blog={blog} />
-    );
-  } catch (error) {
-    // エラー発生時にログを出力し、404ページを表示
-    console.error("Error fetching blog data:", error);
-    notFound();
-  }
+  return (
+    <div style={{ padding: "40px" }}>
+      <h1>{post.title}</h1>
+      <div className="cosense-date">{formatDate(post.publishedAt)}</div>
+      <CosenseContent blocks={post.blocks} resolveLink={resolveLink} />
+    </div>
+  );
 }

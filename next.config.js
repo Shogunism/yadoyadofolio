@@ -1,19 +1,8 @@
 // next.config.js
+// 記事は Cosense から取得する（libs/cosense.ts）。記事内の画像は Gyazo や
+// scrapbox.io など任意のホストを指しうるため、next/image の最適化は使わず
+// unoptimized で直接表示している。
 /** @type {import('next').NextConfig} */
-const nextConfig = {
-  images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "images.microcms-assets.io",
-        pathname: "/**",
-      },
-    ],
-  },
-  env: {
-    MICROCMS_SERVICE_DOMAIN: process.env.MICROCMS_SERVICE_DOMAIN,
-    MICROCMS_API_KEY: process.env.MICROCMS_API_KEY,
-  },
-};
+const nextConfig = {};
 
 module.exports = nextConfig;
