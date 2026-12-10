@@ -26,7 +26,7 @@ export default function Page360() {
         // @ts-ignore
         viewer = new (PhotoSphereViewer as any).Viewer({
           container: ref.current,
-          panorama: "/images/360/FUJI360.png",
+          panorama: "/images/360/FUJI360.jpg",
           navbar: false,
         });
         console.log("360 Viewer: initialized");
@@ -38,7 +38,7 @@ export default function Page360() {
 
     const img = new Image();
     img.crossOrigin = "anonymous";
-    img.src = "/images/360/FUJI360.png";
+    img.src = "/images/360/FUJI360.jpg";
 
     let ro: ResizeObserver | null = null;
 
